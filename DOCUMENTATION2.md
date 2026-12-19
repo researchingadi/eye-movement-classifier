@@ -3,7 +3,7 @@
 
 **Phase:** Retrieval Phase Classifier (Step 6 onwards)
 **Builds on:** Encoding Phase Classifier (see DOCUMENTATION.md)
-**Status:** Active — Pre-build planning complete, awaiting Q1 answer before Step 6
+**Status:** Active — Pre-build planning complete; fixation threshold resolved (≥3). Pending Whitlock: correct-only vs. all trials; which features get the temporal split.
 **Target:** Nature publication
 
 ---
@@ -283,6 +283,64 @@ paper's discussion.
 
 ---
 
+### Decision R12 — Minimum fixation threshold (resolved)
+
+**Source:** Whitlock approval (Dec 2026)
+
+Exclude retrieval trials with fewer than 3 valid on-screen fixations.
+Retrieval averages 16.6 fixations per trial vs. 10.1 at encoding, so the
+lower tail is small. Rationale: the encoding distribution was clean, and
+this gives a consistent rule across phases. No separate retrieval fixation
+distribution plot is needed; the threshold is noted in the Methods section.
+
+---
+
+### Decision R13 — Trial inclusion
+
+**Source:** Whitlock confirmation (Dec 2026)
+
+Use all retrieval trials, with no `target==1` filter. Every retrieval trial
+is an associate/target trial, so there are no foil-only test trials to
+remove. Classes are roughly balanced (~34.7 Item vs. ~34.9 Relational trials
+per subject). Whitlock confirmed.
+
+**Pending:** whether to include all trials or only correct-response trials
+(accuracy: Item 90.7%, Relational 82.0%). Implemented as a config flag in
+step 6 so it can be changed with a one-line edit.
+
+---
+
+### Decision R14 — Temporal split
+
+**Source:** Whitlock confirmation (Dec 2026)
+
+Whitlock confirmed that a temporal split is wanted for a set of features
+similar to encoding (full-window-only was rejected). The 6000 ms display
+window is split into thirds: early (0–2000 ms), middle (2001–4000 ms),
+late (4001–6000 ms), using display-relative time (Start − 3000).
+
+**Pending:** which features get the split. Proposed (Option A): target dwell
+and scene dwell by thirds (6 features), mirroring encoding, which would
+bring the set from 15 to 21 features. Option B would also split foil dwell
+(9 features, 24 total).
+
+---
+
+### Decision R15 — First fixation on target (emphasis)
+
+**Source:** Whitlock (Dec 2026)
+
+`first_fix_is_target` (binary per trial) stays in the feature set. Whitlock
+stressed that the likelihood of the first fixation landing on the target is
+theoretically meaningful, extends findings from his other publications, and
+is distinct from first-fixation duration. He expects a large effect in both
+the Item and Relational tasks.
+
+Requirement: the sanity check (step 8) must report the proportion of trials
+with first fixation on target, per task, with per-subject consistency.
+
+---
+
 ## 4. Feature Set — Final Specification
 
 **Total features: 15**
@@ -360,7 +418,7 @@ and contribute no meaningful AOI information.
 
 ### Step 4 — Remove trials below minimum fixation threshold
 Count valid on-screen fixations per trial. Remove trials below threshold.
-**Threshold: Pending Whitlock confirmation (expected: ≥3 fixations).**
+**Threshold: ≥3 valid on-screen fixations (confirmed by Whitlock, Dec 2026 — Decision R12).**
 
 ### Step 5 — Subject exclusion (65% threshold)
 Exclude subjects with fewer than 23 valid trials in either task.
@@ -425,7 +483,9 @@ Identical to encoding classifier. Key parameters:
 
 | # | Question | Asked | Status |
 |---|---|---|---|
-| R1 | Minimum fixation threshold for retrieval (≥3 expected) | Yes | ⏳ Awaiting Whitlock |
+| R1 | Minimum fixation threshold for retrieval | Yes | ✅ Resolved — ≥3 (Decision R12) |
+| R2 | Include all trials or only correct-response trials? | Yes (Dec 2026) | ⏳ Awaiting Whitlock |
+| R3 | Which features get the early/middle/late temporal split (Option A: target + scene dwell; Option B: + foil dwell) | Internal decision | ⏳ Pending |
 
 ---
 
@@ -443,3 +503,10 @@ Timing offset documented. CorrectTest confirmed as the correct column for
 target identification. Encoding vs retrieval comparison deferred to after
 both classifiers complete. One open question remaining: minimum fixation
 threshold for retrieval (Q for Whitlock).
+
+### Whitlock reply — Dec 2026
+- Threshold: approved ≥3 fixations (retrieval averages 16.6 fixations/trial vs. 10.1 at encoding).
+- Trial inclusion: confirmed all retrieval trials, no target==1 filter; classes roughly balanced.
+- Temporal split: wanted, for a set of features similar to encoding (not full-window only).
+- First fixation on target: must be included for both tasks; theoretically meaningful, distinct from first-fixation duration; he expects a large effect.
+- Open: correct-only vs. all trials (asked Dec 2026).
