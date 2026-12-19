@@ -1105,6 +1105,14 @@ Publication-ready result locked:
 AUC = 0.861 [95% CI: 0.839–0.881], permutation p = .005
 All encoding phase validation complete. Ready for Step 5 figures.
 
+**Revision (Dec 2026 — PI feedback):** Figure 1 legends moved below the axes
+(they overlapped the ROC curve and null-distribution bars); the "0/200
+permutations exceeded observed AUC" label was removed and the p-value moved
+into the observed-AUC legend entry. Figure S1: legend moved below the axes,
+the "82/83 subjects above chance" statement moved into the title, and low-AUC
+subject labels rotated 90 degrees to prevent overlap. Figures 2 and 3
+unchanged. Per Whitlock, no outlier subjects are removed (all 83 retained;
+improves generalization to new participants).
 ---
 
 ## 13. Key References
