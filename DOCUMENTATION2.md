@@ -319,10 +319,12 @@ similar to encoding (full-window-only was rejected). The 6000 ms display
 window is split into thirds: early (0–2000 ms), middle (2001–4000 ms),
 late (4001–6000 ms), using display-relative time (Start − 3000).
 
-**Pending:** which features get the split. Proposed (Option A): target dwell
-and scene dwell by thirds (6 features), mirroring encoding, which would
-bring the set from 15 to 21 features. Option B would also split foil dwell
-(9 features, 24 total).
+**Resolved (Option A):** the temporal split applies to target dwell and scene
+dwell only, mirroring encoding (6 features: target early/middle/late dwell ms,
+scene early/middle/late dwell ms). Foil dwell is not split;
+`foil_dwell_prop_mean` covers foils across the whole window. This brings the
+retrieval feature set from 15 to 21 features. Keeping the structure parallel
+to encoding keeps the encoding-vs-retrieval comparison clean.
 
 ---
 
@@ -384,6 +386,15 @@ specified measures.
 |---|---|---|
 | 12 | `scene_dwell_prop` | Duration on scene / total on-screen Duration |
 | 13 | `scene_fix_count` | Number of fixations on scene background |
+
+### Temporal Dwell — Thirds Split (6)
+Display window 0–6000 ms (display-relative: Start − 3000) divided into
+thirds: early (0–2000), middle (2001–4000), late (4001–6000).
+
+| Feature | Definition |
+|---|---|
+| target_dwell_early_ms / _middle_ms / _late_ms | Duration on the target object in each third (ms) |
+| scene_dwell_early_ms / _middle_ms / _late_ms | Duration on the scene in each third (ms) |
 
 ### Spatial (2)
 
@@ -485,7 +496,7 @@ Identical to encoding classifier. Key parameters:
 |---|---|---|---|
 | R1 | Minimum fixation threshold for retrieval | Yes | ✅ Resolved — ≥3 (Decision R12) |
 | R2 | Include all trials or only correct-response trials? | Yes (Dec 2026) | ⏳ Awaiting Whitlock |
-| R3 | Which features get the early/middle/late temporal split (Option A: target + scene dwell; Option B: + foil dwell) | Internal decision | ⏳ Pending |
+| R3 | Which features get the temporal split | Internal decision | ✅ Resolved — Option A: target + scene dwell by thirds (Decision R14) |
 
 ---
 
@@ -510,3 +521,4 @@ threshold for retrieval (Q for Whitlock).
 - Temporal split: wanted, for a set of features similar to encoding (not full-window only).
 - First fixation on target: must be included for both tasks; theoretically meaningful, distinct from first-fixation duration; he expects a large effect.
 - Open: correct-only vs. all trials (asked Dec 2026).
+- Temporal split features: Option A selected (target + scene dwell by thirds); retrieval set is now 21 features.
