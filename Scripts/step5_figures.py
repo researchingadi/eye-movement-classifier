@@ -12,6 +12,17 @@
 #   figure3_shap.pdf         — SHAP feature importance (bar + beeswarm)
 #   figure_s1_subject_auc.pdf — Supplementary: per-subject AUC distribution
 #
+# REVISION (Dec 2026 — PI feedback on the first-pass figures):
+#   Figure 1  — legends moved BELOW the axes (they overlapped the ROC curve and
+#               the null-distribution bars); removed the "0/200 permutations
+#               exceeded observed AUC" label; p-value now sits in the
+#               observed-AUC legend entry.
+#   Figure S1 — all text moved off the bars: legend below the axes, the
+#               "n/83 above chance" statement moved into the title, and the
+#               low-AUC subject IDs rotated 90 degrees so they no longer
+#               collide with each other.
+#   Figures 2 and 3 unchanged.
+#
 # COLOR SPEC (locked — do not change):
 #   #2166AC  — Item task / RF / primary blue
 #   #D6604D  — Relational task / low AUC / red-orange
@@ -195,8 +206,9 @@ ax_roc.set_ylabel('True Positive Rate', color=C_BLACK)
 ax_roc.set_title('ROC Curve — LOSO Cross-Validation\n'
                  f'(83 subjects, {results["dataset"]["n_trials"]:,} trials)',
                  fontsize=9.5)
-# Legend moved to upper left — most empty region of the ROC plot
-ax_roc.legend(loc='upper left', frameon=False, fontsize=7.5)
+# Legend BELOW the axes — nothing sits on top of the curve
+ax_roc.legend(loc='upper center', bbox_to_anchor=(0.5, -0.17),
+              frameon=False, fontsize=7.5)
 ax_roc.set_xlim(-0.01, 1.01)
 ax_roc.set_ylim(-0.01, 1.01)
 ax_roc.set_aspect('equal')
@@ -210,25 +222,20 @@ ax_perm.hist(null_aucs, bins=bins, color=C_NEUTRAL, alpha=0.75,
 
 # Observed AUC line
 ax_perm.axvline(OBS_AUC, color=C_ITEM, linewidth=2.0, zorder=3,
-                label=f'Observed AUC = {OBS_AUC:.3f}')
+                label=f'Observed AUC = {OBS_AUC:.3f}  ({p_str})')
 
 # Null mean reference
 ax_perm.axvline(NULL_MEAN, color=C_BLACK, linewidth=0.8,
                 linestyle=':', alpha=0.6, label=f'Null mean = {NULL_MEAN:.3f}')
 
-# p-value annotation
-ax_perm.text(0.97, 0.95,
-             f'{p_str}\n0 / 200 permutations\nexceeded observed AUC',
-             transform=ax_perm.transAxes,
-             ha='right', va='top', fontsize=7.5, color=C_BLACK,
-             bbox=dict(boxstyle='round,pad=0.35', facecolor=C_BG,
-                       edgecolor='#CCCCCC', alpha=0.9))
+# (No annotation box here — the p-value is in the observed-AUC legend entry.)
 
 ax_perm.set_xlabel('AUC', color=C_BLACK)
 ax_perm.set_ylabel('Count', color=C_BLACK)
 ax_perm.set_title('Permutation Test\n(within-subject label shuffling)',
                   fontsize=9.5)
-ax_perm.legend(loc='upper left', frameon=False, fontsize=7.5)
+ax_perm.legend(loc='upper center', bbox_to_anchor=(0.5, -0.17),
+               frameon=False, fontsize=7.5)
 
 fig1.savefig('figure1_roc.pdf', dpi=300, bbox_inches='tight',
              facecolor='white')
@@ -505,30 +512,30 @@ ax_s.axhline(subj_df['auc_rf'].mean(), color=C_ITEM,
 ax_s.axhline(0.7, color=C_REL, linestyle=':',
              linewidth=0.8, alpha=0.6, label='Low threshold (0.70)')
 
-# Annotate low-AUC subjects
+# Annotate low-AUC subjects.
+# Labels are rotated 90 degrees and placed above BOTH the bar and the LR dot,
+# so neighbouring labels do not overlap and nothing is drawn on a bar.
 for idx, row in sorted_subj[sorted_subj['low_auc']].iterrows():
-    ax_s.text(idx, row['auc_rf'] + 0.013,
+    y_top = max(row['auc_rf'], row['auc_lr'])
+    ax_s.text(idx, y_top + 0.02,
               f'S{int(row["subject_id"])}',
-              ha='center', va='bottom',
-              fontsize=6.5, color=C_REL, fontweight='bold')
+              ha='center', va='bottom', rotation=90,
+              fontsize=7, color=C_REL, fontweight='bold')
 
 n_above = (sorted_subj['auc_rf'] > 0.5).sum()
-ax_s.text(0.98, 0.04,
-          f'{n_above}/{N_SUBJ} subjects above chance individually',
-          transform=ax_s.transAxes,
-          ha='right', va='bottom', fontsize=8, color=C_NEUTRAL,
-          bbox=dict(boxstyle='round,pad=0.3', facecolor=C_BG,
-                    edgecolor='#CCCCCC', alpha=0.9))
 
 ax_s.set_xticks([])
 ax_s.set_ylabel('AUC (Random Forest)', fontsize=9)
 ax_s.set_xlabel(f'Individual subjects (n = {N_SUBJ}, sorted by AUC)',
                 fontsize=9)
 ax_s.set_title('Per-Subject AUC — Random Forest (bars) and '
-               'Logistic Regression (dots)',
+               'Logistic Regression (dots)\n'
+               f'{n_above}/{N_SUBJ} subjects above chance individually',
                fontsize=9.5)
 ax_s.set_ylim(0.40, 1.05)
-ax_s.legend(loc='lower left', frameon=False, fontsize=7.5, ncol=2)
+# Legend BELOW the axes — nothing sits on the bars
+ax_s.legend(loc='upper center', bbox_to_anchor=(0.5, -0.10),
+            frameon=False, fontsize=7.5, ncol=5)
 
 fig_s1.savefig('figure_s1_subject_auc.pdf', dpi=300, bbox_inches='tight',
                facecolor='white')
